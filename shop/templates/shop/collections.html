@@ -1,0 +1,20 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}Collections | ShopKart{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><span class="eyebrow">SHOP BY INTEREST</span><h1>Explore collections</h1><p>Find the right category and discover products picked for you.</p></div></section>
+<section class="container section-space">
+  {% include 'shop/inc/message.html' %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for item in catagory %}
+      <div class="col">
+        <a class="category-card" href="{% url 'shop:category_products' item.name %}">
+          {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">{% else %}<div class="image-placeholder"><i class="fa fa-th-large" aria-hidden="true"></i></div>{% endif %}
+          <div class="category-card-body"><h2>{{ item.name }}</h2><p>{{ item.description|truncatechars:105 }}</p><span>Explore category <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i></span></div>
+        </a>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><h2>No collections yet</h2><p>Please check back soon.</p></div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

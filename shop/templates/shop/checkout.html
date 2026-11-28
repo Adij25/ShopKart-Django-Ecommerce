@@ -1,0 +1,25 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}Checkout | ShopKart{% endblock %}
+{% block content %}
+<section class="container section-space">
+  {% include 'shop/inc/message.html' %}
+  <div class="section-heading"><div><span class="eyebrow">ALMOST THERE</span><h1>Checkout</h1><p>Enter your delivery details to place your order.</p></div></div>
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+      <div class="surface-card checkout-card">
+        <h2>Delivery information</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+          {% endfor %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="payment-note"><i class="fa fa-truck me-2" aria-hidden="true"></i>Payment method: Cash on delivery</div>
+          <button type="submit" class="btn btn-brand w-100 mt-3">Place order · ₹{{ total|floatformat:2 }}</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5"><aside class="summary-card"><h2>Order summary</h2>{% for item in cart %}<div class="summary-line"><span>{{ item.product.name }} × {{ item.product_qty }}</span><strong>₹{{ item.total_cost|floatformat:2 }}</strong></div>{% endfor %}<hr><div class="summary-line summary-total"><span>Total</span><strong>₹{{ total|floatformat:2 }}</strong></div></aside></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}{{ products.name }} | ShopKart{% endblock %}
+{% block content %}
+<section class="container section-space">
+  {% include 'shop/inc/message.html' %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'shop:home' %}">Home</a></li><li class="breadcrumb-item"><a href="{% url 'shop:category_products' products.category.name %}">{{ products.category.name }}</a></li><li class="breadcrumb-item active" aria-current="page">{{ products.name }}</li></ol></nav>
+  <div class="row g-4 g-lg-5 align-items-start product-detail">
+    <div class="col-12 col-md-6">
+      <div class="detail-image-wrap">
+        {% if products.trending %}<span class="product-tag">Trending</span>{% endif %}
+        {% if products.product_image %}<img src="{{ products.product_image.url }}" alt="{{ products.name }}">{% else %}<div class="image-placeholder"><i class="fa fa-image" aria-hidden="true"></i><span>Image coming soon</span></div>{% endif %}
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <span class="eyebrow">{{ products.category.name }}</span>
+      <h1 class="detail-title">{{ products.name }}</h1>
+      <p class="text-muted mb-3">Sold by {{ products.vendor }}</p>
+      <p class="detail-description">{{ products.description }}</p>
+      <div class="detail-prices mb-3"><strong>₹{{ products.selling_price|floatformat:2 }}</strong>{% if products.original_price > products.selling_price %}<del>₹{{ products.original_price|floatformat:2 }}</del>{% endif %}</div>
+      {% if products.quantity > 0 %}
+        <p class="stock-label"><i class="fa fa-check-circle me-1" aria-hidden="true"></i>{{ products.quantity }} available</p>
+        <div class="purchase-controls mt-4">
+          <div class="quantity-control" aria-label="Choose quantity">
+            <button type="button" id="btnMinus" aria-label="Decrease quantity">−</button>
+            <input type="number" id="txtQty" value="1" min="1" max="10" inputmode="numeric" aria-label="Quantity">
+            <button type="button" id="btnPlus" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-brand" id="btnCart"><i class="fa fa-shopping-cart me-2" aria-hidden="true"></i>Add to cart</button>
+          <button type="button" class="btn btn-outline-danger fav-button" id="btnFav" aria-label="Add to favourites"><i class="fa fa-heart" aria-hidden="true"></i></button>
+        </div>
+      {% else %}
+        <span class="badge text-bg-secondary">Out of stock</span>
+      {% endif %}
+      <div id="product-feedback" class="mt-3" role="status" aria-live="polite"></div>
+      <form class="d-none" aria-hidden="true">{% csrf_token %}</form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const quantity = document.getElementById("txtQty");
+  const feedback = document.getElementById("product-feedback");
+  const csrf = document.querySelector("[name=csrfmiddlewaretoken]")?.value;
+  const productId = {{ products.id }};
+  if (!quantity) return;
+
+  const maxQuantity = Math.min(10, {{ products.quantity }});
+  const setQuantity = (value) => {
+    const parsed = Number.parseInt(value, 10);
+    quantity.value = Math.max(1, Math.min(maxQuantity, Number.isFinite(parsed) ? parsed : 1));
+  };
+  document.getElementById("btnPlus").addEventListener("click", () => setQuantity(Number(quantity.value) + 1));
+  document.getElementById("btnMinus").addEventListener("click", () => setQuantity(Number(quantity.value) - 1));
+  quantity.addEventListener("change", () => setQuantity(quantity.value));
+
+  async function postJson(url, payload) {
+    feedback.className = "mt-3 text-muted";
+    feedback.textContent = "Please wait...";
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          "X-CSRFToken": csrf
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      feedback.className = response.ok ? "mt-3 text-success" : "mt-3 text-danger";
+      feedback.textContent = result.status || "Something went wrong. Please try again.";
+    } catch (error) {
+      feedback.className = "mt-3 text-danger";
+      feedback.textContent = "Unable to contact the server. Please try again.";
+    }
+  }
+  document.getElementById("btnCart").addEventListener("click", () => {
+    postJson("{% url 'shop:addtocart' %}", {pid: productId, product_qty: Number(quantity.value)});
+  });
+  document.getElementById("btnFav").addEventListener("click", () => {
+    postJson("{% url 'shop:fav' %}", {pid: productId});
+  });
+})();
+</script>
+{% endblock %}

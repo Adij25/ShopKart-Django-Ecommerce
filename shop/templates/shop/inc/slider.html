@@ -1,0 +1,18 @@
+{% load static %}
+<section class="hero-carousel">
+  <div id="shopHero" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+      {% for number in "0123" %}
+        <button type="button" data-bs-target="#shopHero" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Slide {{ forloop.counter }}"></button>
+      {% endfor %}
+    </div>
+    <div class="carousel-inner">
+      <div class="carousel-item active"><img src="{% static 'images/image2.jpg' %}" class="d-block w-100" alt="ShopKart featured collection"></div>
+      <div class="carousel-item"><img src="{% static 'images/image3.jpg' %}" class="d-block w-100" alt="Discover products at ShopKart"></div>
+      <div class="carousel-item"><img src="{% static 'images/image4.jpg' %}" class="d-block w-100" alt="Shop the latest collection"></div>
+      <div class="carousel-item"><img src="{% static 'images/image5.jpg' %}" class="d-block w-100" alt="Find something you love"></div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#shopHero" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#shopHero" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+  </div>
+</section>

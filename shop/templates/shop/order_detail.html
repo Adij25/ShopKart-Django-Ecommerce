@@ -1,0 +1,15 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}Order #{{ order.id }} | ShopKart{% endblock %}
+{% block content %}
+<section class="container section-space">
+  {% include 'shop/inc/message.html' %}
+  <div class="order-success"><span class="success-icon"><i class="fa fa-check" aria-hidden="true"></i></span><span class="eyebrow">ORDER CONFIRMED</span><h1>Thank you for your order!</h1><p>Your order <strong>#{{ order.id }}</strong> has been placed. Payment is due on delivery.</p><span class="order-status">{{ order.get_status_display }}</span></div>
+  <div class="surface-card order-card mt-4">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h2>Order details</h2><span class="text-muted">{{ order.created_at|date:"d M Y, H:i" }}</span></div>
+    {% for item in order.items.all %}<div class="summary-line"><span>{{ item.product_name }} × {{ item.quantity }}</span><strong>₹{{ item.line_total|floatformat:2 }}</strong></div>{% endfor %}
+    <hr><div class="summary-line summary-total"><span>Order total</span><strong>₹{{ order.total_amount|floatformat:2 }}</strong></div>
+    <hr><h3 class="h6">Delivery address</h3><p class="mb-0">{{ order.full_name }} · {{ order.phone }}<br>{{ order.address }}, {{ order.city }} – {{ order.postal_code }}</p>
+  </div>
+  <div class="text-center mt-4"><a href="{% url 'shop:orders' %}" class="btn btn-brand">View all orders</a><a href="{% url 'shop:collections' %}" class="btn btn-outline-secondary ms-2">Continue shopping</a></div>
+</section>
+{% endblock %}

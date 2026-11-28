@@ -1,0 +1,12 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}My orders | ShopKart{% endblock %}
+{% block content %}
+<section class="container section-space">
+  <div class="section-heading"><div><span class="eyebrow">YOUR SHOPPING HISTORY</span><h1>My orders</h1><p>Track the orders you've placed with ShopKart.</p></div></div>
+  {% if orders %}
+    <div class="row g-3">{% for order in orders %}<div class="col-12"><a class="order-list-card" href="{% url 'shop:order_detail' order.id %}"><div><strong>Order #{{ order.id }}</strong><span>{{ order.created_at|date:"d M Y" }} · {{ order.get_status_display }}</span></div><strong>₹{{ order.total_amount|floatformat:2 }}</strong><i class="fa fa-chevron-right" aria-hidden="true"></i></a></div>{% endfor %}</div>
+  {% else %}
+    <div class="empty-state"><i class="fa fa-receipt" aria-hidden="true"></i><h2>No orders yet</h2><p>Your placed orders will appear here.</p><a href="{% url 'shop:collections' %}" class="btn btn-brand">Start shopping</a></div>
+  {% endif %}
+</section>
+{% endblock %}

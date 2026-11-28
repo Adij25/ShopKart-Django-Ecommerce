@@ -1,0 +1,21 @@
+{% extends 'shop/layouts/main.html' %}
+{% block title %}{{ category_name }} | ShopKart{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'shop:home' %}">Home</a></li><li class="breadcrumb-item"><a href="{% url 'shop:collections' %}">Collections</a></li><li class="breadcrumb-item active" aria-current="page">{{ category_name }}</li></ol></nav><span class="eyebrow">THE COLLECTION</span><h1>{{ category_name }}</h1><p>Browse products in this collection.</p></div></section>
+<section class="container section-space">
+  {% include 'shop/inc/message.html' %}
+  <form method="get" class="search-form mb-4" role="search">
+    <label class="visually-hidden" for="product-search">Search products</label>
+    <input id="product-search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Search this collection...">
+    <button class="btn btn-brand" type="submit"><i class="fa fa-search me-1" aria-hidden="true"></i>Search</button>
+    {% if search_query %}<a class="btn btn-outline-secondary" href="{% url 'shop:category_products' category_name %}">Clear</a>{% endif %}
+  </form>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for item in products %}
+      {% include 'shop/inc/product_card.html' with item=item %}
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><h2>No products found</h2><p>Try a different search or browse another collection.</p><a href="{% url 'shop:collections' %}" class="btn btn-brand">All collections</a></div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
